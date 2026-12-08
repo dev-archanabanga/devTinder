@@ -3,6 +3,7 @@ console.log("Starting a project");
 const express = require("express");
 
 const app = express();
+const {adminAuth} = require("./middleware/auth");
 
 app.get("/user/:userId",(req, res) => {
     console.log(req.params);
@@ -42,10 +43,28 @@ app.use("/profile",(req, res,next) => {
 //    res.send("Profile Route Handler 2");
     next();
 }, 
-(req, res) => {
-   res.send("Profile Route Handler 3");
+(req, res,next) => {
+//    res.send("Profile Route Handler 3");
+    next()
 })
 
+app.use("/profile",(req, res,next) => {
+    res.send("Profile Route Handler 4"); 
+})
+
+/**
+ * Req will be validated here directly
+ * if invalid not go to next handler
+ */
+app.use("/admin", adminAuth);
+
+app.use("/admin/getAllUser" ,(req,res,next) => {
+    res.send("Send all user data");
+})
+
+app.use("/admin/deletUser" ,(req,res,next) => {
+    res.send("user deleted");
+})
 
 app.listen(3000, () => {
     console.log("Server is listening on port 3000");
