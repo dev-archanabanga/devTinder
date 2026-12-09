@@ -34,7 +34,7 @@ app.use("/user",(req, res) => {
  * 
  * */
 
-app.use("/profile",(req, res,next) => {
+app.get("/profile",(req, res,next) => {
     next();
     // res.send("Profile Route Handler 1");
     
@@ -48,7 +48,8 @@ app.use("/profile",(req, res,next) => {
     next()
 })
 
-app.use("/profile",(req, res,next) => {
+///profile route Handler can also be seperate route
+app.get("/profile",(req, res,next) => {
     res.send("Profile Route Handler 4"); 
 })
 
@@ -58,12 +59,32 @@ app.use("/profile",(req, res,next) => {
  */
 app.use("/admin", adminAuth);
 
-app.use("/admin/getAllUser" ,(req,res,next) => {
+app.get("/admin/getAllUser" ,(req,res,next) => {
     res.send("Send all user data");
 })
 
-app.use("/admin/deletUser" ,(req,res,next) => {
-    res.send("user deleted");
+app.delete("/admin/deletUser" ,(req,res,next) => {
+    try{
+        throw new Error("Unhandled error")
+        res.send("user deleted");
+    }
+    catch(err){
+        res.status(500).send("User deletion failed");
+    }
+})
+
+app.get("/error", (req,res,next) => {
+    throw new Error("Unhandled error")
+    res.send("error route");
+})
+
+/**
+ * generic route accepts all routes if unmatched above
+ */
+app.use("/", (err,req,res,next) => {
+    if(err){
+        res.status(500).send("Something went wrong");
+    }
 })
 
 app.listen(3000, () => {
