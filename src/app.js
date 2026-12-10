@@ -12,7 +12,7 @@ app.post("/signup", async (req,res) => {
         res.send("User added sucessfully");
     }
     catch(err){
-        res.status(500).send("User saved failed");
+        res.status(500).send("User saved failed " + err);
     }
 })
 
@@ -54,18 +54,27 @@ app.delete("/deleteUser", async (req,res) => {
     }
 })
 
-app.patch("/updateUser", async (req,res) => {
-    const userId = req.body.userId;
+app.patch("/updateUser/:userId", async (req,res) => {
+    const userId = req.params?.userId;
     const data = req.body;
+    const ALLOWED_UPDATES = ["password", "about", "gender", "skills"];
+
     try{
+
+        const isUpdateAllowed = Object.keys(data).every(key => ALLOWED_UPDATES.includes(key));
+
+        if(!isUpdateAllowed){
+            throw new Error("Update not allowed");
+        }
         const result = await User.findByIdAndUpdate({_id: userId}, data, 
             {
-                returnDocument: "after"
-            });
+                returnDocument: "after",
+                runValidators: true
+            },);
         res.send(result);
     }
     catch(err){
-        res.status(500).send("Something went wrong");
+        res.status(500).send("Something went wrong " + err);
     }
 })
 

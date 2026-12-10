@@ -1,24 +1,62 @@
 const mongoose = require('mongoose');
+const validator = require('validator');
 
 const userSchema = new mongoose.Schema({
     firstName: {
-        type: String
+        type: String,
+        required: true,
+        minLength: 4,
+        maxLength: 50
     },
     lastName: {
-        type: String
+        type: String,
+        minLength: 2,
+        maxLength: 50
     },
     emailId:{
-        type: String
+        type: String,
+        required: true,
+        unique: true,
+        trim:true,
+        maxLength: 50,
+        validate(value){
+            if(!validator.isEmail(value)){
+                throw new Error("Invalid Email Id");
+            }
+        }
     },
     password:{
-        type: String
+        type: String,
+        required: true,
+        maxLength: 50,
+        validate(value){
+            if(!validator.isStrongPassword(value)){
+                throw new Error("Enter Strong password");
+            }
+        }
     },
     age:{
-        type: Number
+        type: Number,
+        min: 18
+    },
+    about:{
+        type: String,
+        default: "This is the default about user"
     },
     gender:{
-        type: String
+        type: String,
+        validate(value){
+            if(!["Male", "Female", "Others"].includes(value)){
+                throw new Error("Gender data is not valid");
+            }
+        }
+    },
+    skills:{
+        type: [String],
+
     }
+}, {
+    timestamps: true
 });
 
 const User = mongoose.model("User", userSchema, "user");
