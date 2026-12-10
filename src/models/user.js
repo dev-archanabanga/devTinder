@@ -28,7 +28,7 @@ const userSchema = new mongoose.Schema({
     password:{
         type: String,
         required: true,
-        maxLength: 50,
+        maxLength: 100,
         validate(value){
             if(!validator.isStrongPassword(value)){
                 throw new Error("Enter Strong password");
