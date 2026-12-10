@@ -14,7 +14,16 @@ const isValidEmail = (email) => {
     }
 }
 
+const validateProfileData = async (req) => {
+    const allowedEditFields = ["firstName", "lastName", "skills", "about", "gender"];
+
+    const isEditAllowed = Object.keys(req.body).every(key => allowedEditFields.includes(key));
+
+    return isEditAllowed;
+}
+
 module.exports = {
     validateSignUpData,
-    isValidEmail
+    isValidEmail,
+    validateProfileData
 }
