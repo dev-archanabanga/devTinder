@@ -3,10 +3,13 @@ const connectDb = require('./config/database');
 const User = require('./models/user');
 const {validateSignUpData, isValidEmail} = require('./utils/validations');
 const bcrypt = require('bcrypt');
+const cookiesParser = require('cookie-parser');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 
 app.use(express.json());
+app.use(cookiesParser());
 
 app.post("/signup", async (req,res) => {
      try{
@@ -42,10 +45,34 @@ app.post("/login", async (req,res) => {
         if(!isPasswordValid){
             throw new Error("Invalid Credentials");
         }
+        const token = await jwt.sign({_id : user._id}, 'dev@Tinder$20');
+        res.cookie("token", token);
         res.send("Login sucessfull");
     }
     catch(err){
         res.status(500).send("Login failed " + err);
+    }
+})
+
+app.get("/profile", async (req,res) => {
+    try{
+        const cookies = req.cookies;
+        const {token} = cookies;
+        if(!token){
+            throw new Error("Invalid Token");
+        }
+        // console.log("Cookie", cookies);
+        const decodedMessage = await jwt.verify(token, 'dev@Tinder$20');
+        // console.log("decodedMessage", decodedMessage);
+        const {_id: userId} = decodedMessage;
+        const user = await User.findById(userId);
+        if(!user){
+            throw new Error("Invalid Token");
+        }
+        res.send(user);
+    }
+    catch(err){
+        res.status(500).send("Failed to fetch profile data " + err);
     }
 })
 
