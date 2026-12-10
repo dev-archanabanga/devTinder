@@ -1,17 +1,24 @@
-/**
- * use case of middleware or multiple route handler
- * common logic for all admin route
- */
-const adminAuth = (req,res,next) => {
-    const isAuthorsied = true;//based on some token logic
-    if(isAuthorsied){
-        next();
+const jwt = require('jsonwebtoken');
+const User = require('../models/user');
+
+const userAuth = async (req,res,next) => {
+    const {token} = req.cookies;
+    if(!token){
+        throw new Error("Invalid Token");
     }
-    else{
-        res.status(401).send("Unauthorized");
+    const decodeObj = await jwt.verify(token, 'dev@Tinder$20');
+    const {_id: userId} = decodeObj;
+    if(!userId){
+        throw new Error("Invalid user Id");
     }
+    const user = await User.findById(userId);
+    if(!user){
+         throw new Error("No user found");
+    }
+    req.user = user;
+    next();
 }
 
 module.exports = {
-    adminAuth
+    userAuth
 }

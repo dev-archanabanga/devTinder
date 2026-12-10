@@ -5,6 +5,7 @@ const {validateSignUpData, isValidEmail} = require('./utils/validations');
 const bcrypt = require('bcrypt');
 const cookiesParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
+const {userAuth} = require('./middleware/auth');
 
 const app = express();
 
@@ -54,21 +55,9 @@ app.post("/login", async (req,res) => {
     }
 })
 
-app.get("/profile", async (req,res) => {
+app.get("/profile", userAuth, async (req,res) => {
     try{
-        const cookies = req.cookies;
-        const {token} = cookies;
-        if(!token){
-            throw new Error("Invalid Token");
-        }
-        // console.log("Cookie", cookies);
-        const decodedMessage = await jwt.verify(token, 'dev@Tinder$20');
-        // console.log("decodedMessage", decodedMessage);
-        const {_id: userId} = decodedMessage;
-        const user = await User.findById(userId);
-        if(!user){
-            throw new Error("Invalid Token");
-        }
+        const user = req.user;
         res.send(user);
     }
     catch(err){
@@ -76,65 +65,13 @@ app.get("/profile", async (req,res) => {
     }
 })
 
-app.get("/user", async (req,res) => {
-    const userEmail = req.body.emailId
+app.get("/sendConnectionRequest", userAuth, async (req,res) => {
     try{
-        const user = await User.find({emailId: userEmail});
-        if(user.length === 0){
-            res.status(500).send("User not found");
-        }
-        res.send(user);
+        const user = req.user;
+        res.send(`${user.firstName} send the connection request`);
     }
     catch(err){
-        res.status(500).send("Something went wrong");
-    }
-})
-
-app.get("/feed", async (req,res) => {
-    try{
-        const user = await User.find({});
-        if(user.length === 0){
-            res.status(500).send("No User found");
-        }
-        res.send(user);
-    }
-    catch(err){
-        res.status(500).send("Something went wrong");
-    }
-})
-
-app.delete("/deleteUser", async (req,res) => {
-    const userId = req.body.userId;
-    try{
-        await User.findByIdAndDelete(userId);
-        res.send("User deleted successfully");
-    }
-    catch(err){
-        res.status(500).send("Something went wrong");
-    }
-})
-
-app.patch("/updateUser/:userId", async (req,res) => {
-    const userId = req.params?.userId;
-    const data = req.body;
-    const ALLOWED_UPDATES = ["password", "about", "gender", "skills"];
-
-    try{
-
-        const isUpdateAllowed = Object.keys(data).every(key => ALLOWED_UPDATES.includes(key));
-
-        if(!isUpdateAllowed){
-            throw new Error("Update not allowed");
-        }
-        const result = await User.findByIdAndUpdate({_id: userId}, data, 
-            {
-                returnDocument: "after",
-                runValidators: true
-            },);
-        res.send(result);
-    }
-    catch(err){
-        res.status(500).send("Something went wrong " + err);
+        res.status(500).send("Failed to send the request" + err);
     }
 })
 
